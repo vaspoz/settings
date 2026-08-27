@@ -96,3 +96,37 @@ Optional extras:
 ## License
 
 Personal config, no license attached. Use anything here as a reference.
+
+## `shared/bashrc.shared` — the portable half
+
+`.bashrc` and `.bash_profile` in this repo are a macOS machine's files, homebrew
+paths and all. `shared/bashrc.shared` is the part that is true everywhere, so a
+new box can pick up the aliases without inheriting someone else's laptop.
+
+It follows two rules.
+
+**Nothing assumes a machine.** Every tool is behind a `command -v` check. A
+missing binary in a login file is not a missing alias, it is an error printed on
+every new shell, so `kubectl`, `terraform`, `az`, `direnv`, `starship` and the
+rest simply do not define anything when they are not installed. Machine-specific
+things — homebrew, colima, conda, gcloud — stay out of this file on purpose.
+
+**The distro wins.** This file is sourced last, so it *could* clobber anything,
+and on Omarchy that would cost real things: `ls` is its `eza` setup and `h` is
+its `herdr`. So every alias goes through `keep`, which refuses to take a name
+that is already claimed:
+
+    keep() { alias "$1" >/dev/null 2>&1 || alias "$1=$2"; }
+
+If an alias here seems to do nothing, that is the distro owning the name. Check
+with `alias <name>`. Sourcing the file twice is also safe: PATH entries are added
+only if absent, and the OSC-7 prompt hook will not stack.
+
+### Wiring it up
+
+Omarchy/Arch — append to `~/.bashrc`, below the distro's own `source` line,
+which is exactly where that file tells you to put your own things:
+
+    source ~/repos/settings/shared/bashrc.shared
+
+macOS — same line at the end of `~/.bash_profile`.

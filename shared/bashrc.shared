@@ -1,0 +1,161 @@
+# Portable bash config, shared by every machine.
+#
+# Sourced from ~/.bash_profile on macOS and from the bottom of ~/.bashrc on
+# Omarchy/Arch (which is where that distro tells you to put your own things —
+# its own rc must stay in charge above).
+#
+# TWO RULES.
+#
+# 1. Nothing here may assume a machine. Every tool is guarded by `command -v`,
+#    because a missing binary in a login file is not a missing alias — it is an
+#    error printed on every single new shell. Anything that only makes sense on
+#    one box (homebrew, colima, conda, gcloud) belongs in that machine's own
+#    dotfile, not here.
+#
+# 2. THE DISTRO WINS. This file is sourced last, so it could clobber anything,
+#    and on Omarchy that would be a real loss: `ls` is its eza setup and `h` is
+#    its `herdr`. So aliases are set through `keep`, which declines to overwrite
+#    a name that is already taken. If an alias here seems to do nothing, that is
+#    the distro already owning the name — check with `alias <name>`.
+
+# Set an alias only if nothing has claimed the name yet.
+keep() { alias "$1" >/dev/null 2>&1 || alias "$1=$2"; }
+
+# --- history ------------------------------------------------------------------
+export HISTCONTROL="erasedups:ignoreboth"   # no dupes, no leading-space commands
+export HISTFILESIZE=500000
+export HISTSIZE=100000
+export HISTIGNORE="&:[ ]*:exit"
+shopt -s histappend    # append rather than overwrite, so parallel shells coexist
+shopt -s cmdhist       # a multiline command is one history entry
+shopt -s checkwinsize
+
+# --- editor -------------------------------------------------------------------
+# Whatever this box actually has, in order of preference. A KUBE_EDITOR pointing
+# at an editor that is not installed makes `kubectl edit` fail with nothing but
+# an exit code.
+for _ed in cursor code nvim vim vi; do
+  if command -v "$_ed" >/dev/null 2>&1; then
+    case "$_ed" in
+      cursor|code) export KUBE_EDITOR="$_ed --wait" ;;
+      *)           export KUBE_EDITOR="$_ed" ;;
+    esac
+    export EDITOR="${EDITOR:-$_ed}"
+    break
+  fi
+done
+unset _ed
+
+# --- colours used by the git log aliases below ---------------------------------
+txtblk='\e[0;30m'; txtred='\e[0;31m'; txtgrn='\e[0;32m'; txtylw='\e[0;33m'
+txtblu='\e[0;34m'; txtpur='\e[0;35m'; txtcyn='\e[0;36m'; txtwht='\e[0;37m'
+bldblk='\e[1;30m'; bldred='\e[1;31m'; bldgrn='\e[1;32m'; bldylw='\e[1;33m'
+bldblu='\e[1;34m'; bldpur='\e[1;35m'; bldcyn='\e[1;36m'; bldwht='\e[1;37m'
+txtrst='\e[0m'
+
+# --- ls -----------------------------------------------------------------------
+# Omarchy aliases ls to eza and that beats anything here, so keep() declines and
+# this whole block is a no-op there. It only fires on a box with no opinion.
+# GNU ls is `gls` under homebrew and plain `ls` on Linux; BSD ls understands
+# neither --group-directories-first nor --color=auto.
+if command -v gls >/dev/null 2>&1; then
+  keep ls 'gls -hp --group-directories-first --color=auto'
+elif command ls --color=auto /dev/null >/dev/null 2>&1; then
+  keep ls 'ls -hp --group-directories-first --color=auto'
+else
+  keep ls 'ls -Gp'           # BSD/macOS fallback
+fi
+keep ll 'pwd && ls -l'
+keep la 'ls -la'
+keep l 'ls -CF'
+keep cll "clear; ls -lAh"
+
+# --- navigation ---------------------------------------------------------------
+keep .. "cd .."
+keep ..2 "cd ../../"
+keep ..3 "cd ../../../"
+keep back 'cd -'
+keep '~' 'cd ~'      # quoted: an unquoted ~ expands to $HOME before keep sees it
+
+# --- safety nets --------------------------------------------------------------
+keep rm 'rm -i'
+keep cp 'cp -i'
+keep mv 'mv -i'
+command -v safe-rm >/dev/null 2>&1 && alias trash='safe-rm'
+
+# --- everyday -----------------------------------------------------------------
+keep grep 'grep -i --color'
+keep h 'history'
+keep where 'pwd'
+# single-quoted on purpose: double quotes would freeze the PATH as it was when
+# this file was read, which is exactly the value you are trying to inspect.
+keep ppath 'echo $PATH | tr ":" "\n"'
+keep untar 'tar -xvf'
+keep myip 'curl -s ipinfo.io/ip'
+keep reload 'source ~/.bashrc'
+command -v python3 >/dev/null 2>&1 && alias py='python3'
+
+# --- git ----------------------------------------------------------------------
+keep log "printf '$bldcyn' && git log --pretty=format:'%D' -1 && git log --pretty=format:'%C(green)%h%Creset ≁ %C(yellow)%>(12,trunc)%cr%C(white) %>(11,trunc)%an%C(green) ⟹  %C(blue) %s' --abbrev-commit --date=relative"
+keep logg "printf '$bldcyn' && git log --pretty=format:'%D' -1 && git log --graph --pretty=format:'%C(green)%h%Creset ≁ %C(yellow)%>(12,trunc)%cr%C(white) %>(11,trunc)%an%C(green) ⟹  %C(blue) %s' --abbrev-commit --date=relative"
+keep logv "printf '$bldcyn' && git log --pretty=format:'%D' -1 && git log --pretty=format:'%C(green)%h%Creset ≁ %C(yellow)%>(12,trunc)%cr%C(white) %>(11,trunc)%an %Creset%ce%C(green) ⟹  %C(blue) %s' --abbrev-commit --date=relative"
+keep loggv "printf '$bldcyn' && git log --pretty=format:'%D' -1 && git log --graph --pretty=format:'%C(green)%h%Creset ≁ %C(yellow)%>(12,trunc)%cr%C(white) %>(11,trunc)%an %Creset%ce%C(green) ⟹  %C(blue) %s' --abbrev-commit --date=relative"
+keep logm "printf '$bldcyn' && git log --pretty=format:'%D' -1 && git log --format=format:'%Creset%Cgreen%h%Creset | %C(white)%an | %C(yellow)%cr%n%Creset%s%n%n%b%n'"
+keep refs "printf '$bldcyn' && git show-ref --abbrev && printf '$txtrst'"
+keep remotes "printf '$txtpur' && git remote -v && printf '$bldcyn\n' && git branch -r --no-color && printf '$txtrst'"
+
+# --- kubernetes ---------------------------------------------------------------
+if command -v kubectl >/dev/null 2>&1; then
+  keep k 'kubectl'
+  keep kx 'kubectl config set-context --current --namespace '
+  keep kaf 'kubectl apply -f'
+  source <(kubectl completion bash)
+  complete -o default -F __start_kubectl k
+fi
+case ":$PATH:" in
+  *":${KREW_ROOT:-$HOME/.krew}/bin:"*) ;;
+  *) export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH" ;;
+esac
+
+# --- terraform ----------------------------------------------------------------
+if command -v terraform >/dev/null 2>&1; then
+  keep tf 'terraform'
+  keep tfi 'MSYS_NO_PATHCONV=1 terraform import'
+  tfa() { terraform "$1" -auto-approve; }
+fi
+
+# --- clouds -------------------------------------------------------------------
+awsprofile() { export AWS_PROFILE="$1"; }
+awsshell()   { export AWS_CLI_AUTO_PROMPT="$1"; }
+command -v aws_completer >/dev/null 2>&1 && complete -C aws_completer aws
+command -v assume        >/dev/null 2>&1 && alias assume='source assume'
+if command -v az >/dev/null 2>&1; then
+  keep azl 'az login --use-device-code'
+  keep azs 'az account set --subscription'
+fi
+
+# --- claude -------------------------------------------------------------------
+command -v claude >/dev/null 2>&1 && alias yolo='claude --dangerously-skip-permissions'
+
+# --- prompt / shell integrations ----------------------------------------------
+# Omarchy's own init already ran starship; STARSHIP_SHELL is how it says so.
+# Initialising twice stacks the prompt hooks.
+if [[ -z "${STARSHIP_SHELL:-}" ]] && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi
+if ! declare -F _direnv_hook >/dev/null 2>&1 && command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook bash)"
+fi
+
+# Report cwd to the terminal (OSC 7) so new tabs open in the current directory.
+__osc7_cwd() { printf '\e]7;file://%s%s\e\\' "${HOSTNAME}" "${PWD}"; }
+case "$PROMPT_COMMAND" in
+  *__osc7_cwd*) ;;   # already wired; re-sourcing must not stack it up
+  *) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}__osc7_cwd" ;;
+esac
+
+# Re-sourcing this file must not grow PATH without bound.
+for _p in "$HOME/.local/bin" "$HOME/bin"; do
+  case ":$PATH:" in *":$_p:"*) ;; *) export PATH="$_p:$PATH" ;; esac
+done
+unset _p
