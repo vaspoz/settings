@@ -1,10 +1,10 @@
-# source ~/.bashrc
+source ~/.bashrc
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # Enable colors for the bash -ls command
 export CLICOLOR=1
 export LSCOLORS="ExfxcxdxExegDxabagacDx"
-export KUBE_EDITOR="cursor --wait"
+export KUBE_EDITOR="code --wait"
 
 # Configure terminal formatting colors & styles
 txtblk='\e[0;30m' # Black - Regular
@@ -113,6 +113,10 @@ function tfa() {
 
 eval "$(starship init bash)"
 
+# Report cwd to the terminal (OSC 7) so Ghostty new tabs inherit the current dir
+__osc7_cwd() { printf '\e]7;file://%s%s\e\\' "${HOSTNAME}" "${PWD}"; }
+PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}__osc7_cwd"
+
 alias assume="source assume"
 complete -C aws_completer aws
 
@@ -123,6 +127,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 #[[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 export PATH="/opt/homebrew/opt/go@1.20/bin:$PATH"
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
 # Some history settings
 # removes all duplicates
@@ -136,5 +141,49 @@ shopt -s histappend
 # save multiline commands as a single command
 shopt -s cmdhist
 
+eval "$(direnv hook bash)"
 
-. "$HOME/.cargo/env"
+# Start colima (Docker daemon) if not already running
+colima status &>/dev/null || colima start &>/dev/null &
+
+alias yolo="claude --permission-mode auto"
+[ -x /usr/local/bin/helm ] && alias helm="/usr/local/bin/helm"
+# Google Cloud SDK completion
+source /opt/homebrew/share/google-cloud-sdk/completion.bash.inc
+source /opt/homebrew/share/google-cloud-sdk/path.bash.inc
+
+
+# >>> conda initialize >>>
+# !! Contents within this block are managed by 'conda init' !!
+__conda_setup="$("$HOME/mlstuff/miniforge3/bin/conda" 'shell.bash' 'hook' 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__conda_setup"
+else
+    if [ -f "$HOME/mlstuff/miniforge3/etc/profile.d/conda.sh" ]; then
+        . "$HOME/mlstuff/miniforge3/etc/profile.d/conda.sh"
+    else
+        export PATH="$HOME/mlstuff/miniforge3/bin:$PATH"
+    fi
+fi
+unset __conda_setup
+# <<< conda initialize <<<
+
+
+# >>> mamba initialize >>>
+# !! Contents within this block are managed by 'mamba shell init' !!
+export MAMBA_EXE="$HOME/mlstuff/miniforge3/bin/mamba";
+export MAMBA_ROOT_PREFIX="$HOME/mlstuff/miniforge3";
+__mamba_setup="$("$MAMBA_EXE" shell hook --shell bash --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__mamba_setup"
+else
+    alias mamba="$MAMBA_EXE"  # Fallback on help from mamba activate
+fi
+unset __mamba_setup
+# <<< mamba initialize <<<
+export PATH="$HOME/bin:$PATH"
+
+
+export BASH_SILENCE_DEPRECATION_WARNING=1
+
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"

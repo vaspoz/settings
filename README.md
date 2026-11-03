@@ -130,3 +130,9 @@ which is exactly where that file tells you to put your own things:
     source ~/repos/settings/shared/bashrc.shared
 
 macOS — same line at the end of `~/.bash_profile`.
+
+## New machine
+
+`Brewfile` lists the CLI tools and apps, `ghostty/config` is the Ghostty
+config, and `CLAUDE.md` has step-by-step setup instructions — on a fresh Mac,
+clone this repo to `~/repos/settings` and ask Claude to follow `CLAUDE.md`.
