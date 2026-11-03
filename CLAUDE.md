@@ -53,14 +53,18 @@ ln -sf ~/repos/settings/.bashrc       ~/.bashrc
 `.bash_profile` sources `.bashrc` first, then sets up brew, starship, aliases,
 completions, direnv and starts colima in the background.
 
-Make bash the login shell (macOS default is zsh) — needs the user's password:
+**Switch the default shell from zsh to bash (required).** macOS defaults to
+zsh, and these dotfiles are bash-only — on zsh none of them load. Use Homebrew
+bash (5.x), not `/bin/bash` (3.2). Needs the user's password:
 
 ```bash
 grep -q /opt/homebrew/bin/bash /etc/shells || echo /opt/homebrew/bin/bash | sudo tee -a /etc/shells
 chsh -s /opt/homebrew/bin/bash
 ```
 
-If the user prefers to stay on zsh, skip `chsh`.
+Then quit and reopen the terminal (Ghostty starts the login shell, so it
+picks up bash after `chsh`). Verify with `echo $SHELL` →
+`/opt/homebrew/bin/bash`.
 
 ## 4. Ghostty
 
@@ -77,6 +81,7 @@ Font: FiraCode Nerd Font comes from the Brewfile cask (copies also in
 Open a new Ghostty window and check:
 
 ```bash
+echo $SHELL                  # /opt/homebrew/bin/bash
 bash --version | head -1     # Homebrew bash 5.x
 type ls k tf log             # aliases resolve
 starship --version
