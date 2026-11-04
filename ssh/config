@@ -1,0 +1,5 @@
+Host omarchy
+    HostName omarchy.local
+    User basil
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes

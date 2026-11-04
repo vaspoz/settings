@@ -76,7 +76,23 @@ ln -sf ~/repos/settings/ghostty/config ~/.config/ghostty/config
 Font: FiraCode Nerd Font comes from the Brewfile cask (copies also in
 `bash/starship/firaCode font/`).
 
-## 5. Verify
+## 5. SSH hosts
+
+`ssh/config` holds host entries (currently `omarchy`). Include it from the
+real SSH config; keep the Include at the very top of `~/.ssh/config` (before
+any `Host` block):
+
+```bash
+mkdir -p ~/.ssh && touch ~/.ssh/config
+grep -q 'repos/settings/ssh/config' ~/.ssh/config || \
+  { echo 'Include ~/repos/settings/ssh/config'; cat ~/.ssh/config; } > ~/.ssh/config.new && mv ~/.ssh/config.new ~/.ssh/config
+chmod 600 ~/.ssh/config
+```
+
+The key `~/.ssh/id_ed25519` is not in the repo. On a new Mac either copy it
+over or create one and authorize it on the box: `ssh-copy-id -i ~/.ssh/id_ed25519.pub basil@omarchy.local`.
+
+## 6. Verify
 
 Open a new Ghostty window and check:
 
