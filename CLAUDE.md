@@ -78,7 +78,7 @@ Font: FiraCode Nerd Font comes from the Brewfile cask (copies also in
 
 ## 5. SSH hosts
 
-`ssh/config` holds host entries (currently `omarchy`). Include it from the
+`ssh/config` holds host entries (`omarchy`, `silver`, `midnight`). Include it from the
 real SSH config; keep the Include at the very top of `~/.ssh/config` (before
 any `Host` block):
 

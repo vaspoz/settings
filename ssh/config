@@ -3,3 +3,15 @@ Host omarchy
     User basil
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
+
+Host silver
+    HostName silver.local
+    User basil
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+Host midnight
+    HostName midnight.local
+    User basil
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
