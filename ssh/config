@@ -1,17 +1,20 @@
 Host omarchy
-    HostName omarchy.local
+    HostName omarchy.tailc93ece.ts.net
+    HostKeyAlias omarchy.local
     User basil
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
 
 Host silver
-    HostName silver.local
+    HostName silver.tailc93ece.ts.net
+    HostKeyAlias silver.local
     User basil
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
 
 Host midnight
-    HostName midnight.local
+    HostName midnight.tailc93ece.ts.net
+    HostKeyAlias midnight.local
     User basil
     IdentityFile ~/.ssh/id_ed25519
     IdentitiesOnly yes
